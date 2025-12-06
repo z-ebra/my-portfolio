@@ -1,0 +1,49 @@
+/* css/style.css */
+@import "tailwindcss";
+
+/* 动态渐变背景 (无变化) */
+@layer utilities {
+  .gradient-bg {
+    background: linear-gradient(135deg, #E0F7FA, #F5F7FA, #E0F7FA, #F5F7FA);
+    background-size: 400% 400%;
+    animation: gradient-animation 15s ease infinite;
+  }
+}
+
+@keyframes gradient-animation {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* --- 全局导航栏样式修改 --- */
+
+/* REMOVED: 删除了旧的 .header-nav, .header-nav.home-gradient, .header-nav.scrolled 规则 */
+
+/* NEW: 添加统一的羽化模糊效果类 */
+.header-nav-effect {
+  background-color: transparent; /* 确保无背景色 */
+  
+  /* 应用背景高斯模糊 */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+
+  /* 应用边缘羽化遮罩 */
+  -webkit-mask-image: linear-gradient(
+      to bottom, 
+      rgba(0,0,0,0) 0%, 
+      rgba(0,0,0,1) 20%, 
+      rgba(0,0,0,1) 80%, 
+      rgba(0,0,0,0) 100%
+  );
+  mask-image: linear-gradient(
+      to bottom, 
+      rgba(0,0,0,0) 0%, 
+      rgba(0,0,0,1) 20%, 
+      rgba(0,0,0,1) 80%, 
+      rgba(0,0,0,0) 100%
+  );
+}
+
+/* ... 你其他的CSS规则 (如 .project-item-container 等) 保持不变 ... */
+/* 你只需用上面的代码替换掉 style.css 中所有关于 header-nav 的部分即可。 */

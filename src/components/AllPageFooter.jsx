@@ -1,0 +1,12 @@
+﻿
+// src/components/AllPageFooter.jsx
+
+export default function AllPageFooter() {
+    return (
+        // 这个页脚没有背景，会融入父容器的背景中
+        <footer className="w-full py-8 text-center font-serif text-sm text-gray-800">
+            <p>&copy; 2024 ZZZZZZebraaaa’s Studio. All rights reserved.</p>
+            <p>Email: contact@zzzzzzzebraaaa.studio</p>
+        </footer>
+    );
+}
