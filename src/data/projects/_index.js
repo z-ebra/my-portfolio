@@ -15,7 +15,7 @@ export const projectsIndex = [
         fullTitle: '竹木/香火/游龙', // all 页面显示的标题
         // NEW: 添加 enTitle 字段
         enTitle: 'BAMBOO, INCENSE, LONG',
-        subtitle: '建筑设计 | 2019' // all 页面显示的副标题
+        subtitle: '' // all 页面显示的副标题
     },
 
     // 项目 2
@@ -29,7 +29,7 @@ export const projectsIndex = [
         fullTitle: '浸入绿雾', // all 页面显示的标题
         // NEW: 添加 enTitle 字段
         enTitle: 'BAMBOO, INCENSE, LONG',
-        subtitle: '建筑设计 | 2019' // all 页面显示的副标题
+        subtitle: '' // all 页面显示的副标题
     },
 
     // 项目 3
@@ -52,7 +52,7 @@ export const projectsIndex = [
         listImage: '/links/4-sswy/sswy_per (1).png',
         fullTitle: '三山五园博物馆设计',
         enTitle: 'San-Shan-Wu-Yuan MUSEUM',
-        subtitle: ' '
+        subtitle: ''
     }, {
         id: 5,
         title: '隐于庙市',
@@ -72,7 +72,7 @@ export const projectsIndex = [
         listImage: '/links/6-others/llbf-1.jpg',
         fullTitle: '历历奔赴：圆明园“天然图画”景区茶室设计',
         enTitle: 'Tea Room Design Of Natural Picture Scenic In Yuanmingyuan',
-        subtitle: '文化建筑 | 2019'
+        subtitle: ''
     }, {
         id: 7,
         title: '创意站场',
@@ -125,6 +125,8 @@ export const projectsIndex = [
         size: 'w-72 h-80',
         image: '/links/7-graphic/updown-1.png',
         listImage: '/links/7-graphic/updown-1.png',
+        listImageWidth: "50%",
+        listAlign: "center",
         fullTitle: '话剧《向上，向下》海报、折页',
         enTitle: 'Poster & Brochure Design for the Play "Upward & Downward"',
         subtitle: ''
@@ -136,6 +138,8 @@ export const projectsIndex = [
         size: 'w-72 h-80',
         image: '/links/7-graphic/wmdxz-1.png',
         listImage: '/links/7-graphic/wmdxz-1.png',
+        listImageWidth: "75%",
+        listAlign: "center",
         fullTitle: '话剧《我们的小镇》',
         enTitle: 'Poster & Brochure Design for the Play "Our Town"',
         subtitle: ''
@@ -149,7 +153,7 @@ export const projectsIndex = [
         listImage: '/links/7-graphic/ksb-1.png',
         fullTitle: '2024·昆山杯 系列物料',
         enTitle: '2024·Kunshan Cup Series Materials',
-        subtitle: '合作作品 | Collaborative Work'
+        subtitle: ''
     },
     {
         id: 14,
@@ -160,7 +164,7 @@ export const projectsIndex = [
         listImage: '/links/7-graphic/zhanlan-1.jpeg',
         fullTitle: '微展览：支教旅程',
         enTitle: 'Mini Exhibition: Volunteer Teaching Journey',
-        subtitle: '合作作品 | Collaborative Work'
+        subtitle: ''
     },
     {
         id: 15,
@@ -171,7 +175,7 @@ export const projectsIndex = [
         listImage: '/links/7-graphic/chuangwai-1.png',
         fullTitle: '“窗外”美育活动',
         enTitle: 'Beyond the Window: Aesthetic Education Activity',
-        subtitle: '合作作品 | Collaborative Work'
+        subtitle: ''
     },
 
     //photography
@@ -180,23 +184,45 @@ export const projectsIndex = [
         title: 'Woods',
         category: 'photography',
         size: 'w-72 h-80',
-        image: 'https://placehold.co/400x500/000000/ffffff?text=Project+15',
-        listImage: 'https://placehold.co/400x300/000000/ffffff?text=Project+15',
+        image: '/links/photo/woods-2/woods-2_0003.jpg',
+        listImage: '/links/photo/woods-2/woods-2_0003.jpg',
         fullTitle: 'Woods',
         enTitle: ' ',
-        subtitle: '摄影 | Photography'
+        subtitle: ''
     },
-
+    {
+        id: 17,
+        title: 'Moments',
+        category: 'photography',
+        size: 'w-72 h-80',
+        image: '/links/photo/moments-3/moments-3_0001.jpg',
+        listImage: '/links/photo/moments-3/moments-3_0001.jpg',
+        fullTitle: 'Moments',
+        enTitle: ' ',
+        subtitle: ''
+    },
+    {
+        id: 18,
+        title: 'Vastness',
+        category: 'photography',
+        size: 'w-72 h-80',
+        image: '/links/photo/vastness-1/vastness-1_0004.jpg',
+        listImage: '/links/photo/vastness-1/vastness-1_0004.jpg',
+        fullTitle: 'Vastness',
+        enTitle: ' ',
+        subtitle: ''
+    },
     // 项目 16 (示例)
     {
-        id: 20,
-        title: '项目十六',
-        category: 'others',
+        id: 19,
+        title: '失落文明博物馆探秘',
+        category: 'game',
         size: 'w-72 h-80',
-        image: 'https://placehold.co/400x500/000000/ffffff?text=Project+16',
-        listImage: 'https://placehold.co/400x300/000000/ffffff?text=Project+16',
-        fullTitle: '一个新项目',
-        subtitle: '概念设计 | 2025'
+        image: '/links/9-museum/图片4.png',
+        listImage: '/links/9-museum/图片4.png',
+        fullTitle: '失落文明博物馆探秘',
+        enTitle: ' ',
+        subtitle: '关卡demo'
     },
 ];
 
@@ -214,5 +240,5 @@ export const categories = [
         title: '摄影与绘画',
         subtitle: 'Photograph & \nPainting'
     },
-    { key: 'others', title: '其他', subtitle: '\nOthers' },
+    { key: 'game', title: '游戏', subtitle: '\nGames' },
 ];

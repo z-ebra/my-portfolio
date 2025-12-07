@@ -9,6 +9,7 @@ import EasySlider from './EasySlider';
 import SectionHeader from './SectionHeader';
 import React, { useState, useEffect } from 'react';
 import GalleryJustify from './GalleryJustify';
+import VideoEmbed from '../components/VideoEmbed';
 
 // ... 导入任何其他你未来可能想用的组件
 
@@ -30,6 +31,7 @@ const componentMap = {
     easy_slider: EasySlider,
     section_header: SectionHeader,
     gallery_justify: GalleryJustify,
+    video_embed: VideoEmbed,
 
     // ... 未来可以添加 'side_by_side_slider': SideBySideSlider 等等
 };

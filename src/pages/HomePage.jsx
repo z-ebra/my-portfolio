@@ -1,134 +1,228 @@
-﻿import { useState, useEffect, useRef } from 'react';
+﻿// src/pages/HomePage.jsx
+import { useState, useEffect, useRef, useCallback } from 'react';
 import DraggableProjectCard from '../components/DraggableProjectCard';
-import { projectsIndex as projects } from '../data/projects/_index.js';
+import { projectsIndex } from '../data/projects/_index.js';
 
+function randn_bm() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+const getRandomDelay = () => Math.random() * 2000 + 3000;
 
 export default function HomePage() {
-    const containerRef = useRef(null);
-    const [positions, setPositions] = useState({});
-    // REMOVED: 不再需要 containerSize state
+  const [activeItems, setActiveItems] = useState({});
+  const poolRef = useRef([]);
+  const zIndexCounter = useRef(100);
+  const draggingIdRef = useRef(null);
+  
+  // ✅ 新增：用于追踪组件是否挂载的 Ref
+  const isMountedRef = useRef(true);
 
-    const [dragInfo, setDragInfo] = useState({
-        isDragging: false,
-        id: null,
-        offsetX: 0,
-        offsetY: 0,
-        width: 0,
-        height: 0,
+  // ---------- 初始化 ----------
+  useEffect(() => {
+    // 标记组件为已挂载
+    isMountedRef.current = true;
+
+    let pool = [...projectsIndex];
+    pool.sort(() => Math.random() - 0.5);
+
+    const initialShow = pool.splice(0, 10);
+    poolRef.current = pool;
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    const initItems = {};
+    initialShow.forEach((p) => {
+      initItems[p.id] = createItemState(p.id, width, height, 'active');
     });
-    const zIndexCounter = useRef(10);
-    const hasDragged = useRef(false);
 
-    // SIMPLIFIED: 回归到简洁的 useEffect，现在它可以正常工作了
-    useEffect(() => {
-        // 使用 setTimeout 确保在下一帧执行，此时 DOM 布局已完成
-        const timer = setTimeout(() => {
-            const container = containerRef.current;
-            if (!container || container.clientWidth === 0) return;
+    // ✅ 安全检查：只在组件还存在时更新状态
+    if (isMountedRef.current) {
+      setActiveItems(initItems);
+    }
 
-            const containerRect = container.getBoundingClientRect();
-            const newPositions = {};
-            const numItems = projects.length;
-            const gridCols = 4;
-            const gridRows = Math.ceil(numItems / gridCols);
-            const cellWidth = containerRect.width / gridCols;
-            const cellHeight = containerRect.height / gridRows;
+    // ✅ 清理函数：组件卸载时将标记设为 false
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
-            projects.forEach((p, index) => {
-                const col = index % gridCols;
-                const row = Math.floor(index / gridCols);
+  const createItemState = (id, containerW, containerH, status) => {
+    let xRatio = 0.5 + randn_bm() / 5.5;
+    let yRatio = 0.5 + randn_bm() / 5.5;
+    xRatio = Math.max(0.1, Math.min(0.9, xRatio));
+    yRatio = Math.max(0.15, Math.min(0.85, yRatio));
 
-                const tempEl = document.createElement('div');
-                tempEl.className = p.size;
-                document.body.appendChild(tempEl);
-                const itemRect = tempEl.getBoundingClientRect();
-                document.body.removeChild(tempEl);
+    const scale = 0.8 + Math.random() * 0.4;
 
-                const paddingX = 40;
-                const paddingY = 40;
+    return {
+      id,
+      x: xRatio * containerW - 150,
+      y: yRatio * containerH - 200,
+      status,
+      scale,
+      zIndex: zIndexCounter.current++,
+      rotation: (Math.random() - 0.5) * 15,
+    };
+  };
 
-                const randomX = (col * cellWidth) + Math.random() * (cellWidth - itemRect.width - paddingX);
-                const randomY = (row * cellHeight) + Math.random() * (cellHeight - itemRect.height - paddingY);
+  // ---------- 循环逻辑 ----------
+  useEffect(() => {
+    let timeoutId;
 
-                newPositions[p.id] = { x: randomX, y: randomY, z: p.id };
-            });
-            setPositions(newPositions);
-        }, 0); // setTimeout with 0ms delay defers execution until after the browser has painted
+    const addNewItems = () => {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
 
-        return () => clearTimeout(timer); // Cleanup timer on unmount
-    }, []); // 依赖项为空数组，此 effect 仅在组件挂载后运行一次
+      setActiveItems((prev) => {
+        const next = { ...prev };
+        if (poolRef.current.length === 0) return next;
 
+        const countToAdd = Math.min(
+          poolRef.current.length,
+          Math.floor(Math.random() * 3) + 1
+        );
 
-    // handleMouseDown, useEffect for dragging, handleClick 等逻辑保持不变
-    const handleMouseDown = (e, project) => {
-        e.preventDefault();
-        hasDragged.current = false;
-        zIndexCounter.current += 1;
-        setPositions(prev => ({ ...prev, [project.id]: { ...prev[project.id], z: zIndexCounter.current } }));
-        const rect = e.currentTarget.getBoundingClientRect();
-        setDragInfo({
-            isDragging: true, id: project.id,
-            offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top,
-            width: rect.width, height: rect.height,
+        const toAdd = poolRef.current.splice(0, countToAdd);
+        toAdd.forEach((p) => {
+          next[p.id] = createItemState(p.id, width, height, 'entering');
         });
+
+        // 延迟切换状态
+        setTimeout(() => {
+          // ✅ 安全检查
+          if (!isMountedRef.current) return;
+
+          setActiveItems((prev2) => {
+            const updated = { ...prev2 };
+            toAdd.forEach((p) => {
+              if (updated[p.id]) {
+                updated[p.id] = { ...updated[p.id], status: 'active' };
+              }
+            });
+            return updated;
+          });
+        }, 100);
+
+        return next;
+      });
     };
 
-    useEffect(() => {
-        const handleMouseMove = (e) => {
-            if (!dragInfo.isDragging) return;
-            hasDragged.current = true;
-            const container = containerRef.current;
-            if (!container) return;
-            const containerRect = container.getBoundingClientRect();
-            const newX = e.clientX - dragInfo.offsetX;
-            const newY = e.clientY - dragInfo.offsetY;
-            const minX = 0;
-            const minY = 0;
-            const maxX = containerRect.width - dragInfo.width;
-            const maxY = containerRect.height - dragInfo.height;
-            const clampedX = Math.max(minX, Math.min(newX, maxX));
-            const clampedY = Math.max(minY, Math.min(newY, maxY));
-            setPositions(prev => ({ ...prev, [dragInfo.id]: { ...prev[dragInfo.id], x: clampedX, y: clampedY } }));
-        };
-        const handleMouseUp = () => {
-            if (dragInfo.isDragging) {
-                setDragInfo({ isDragging: false, id: null, offsetX: 0, offsetY: 0, width: 0, height: 0 });
-            }
-        };
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseup', handleMouseUp);
-        return () => {
-            window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('mouseup', handleMouseUp);
-        };
-    }, [dragInfo]);
+    const runCycle = () => {
+      // ✅ 安全检查：如果在执行前组件卸载了，直接停止
+      if (!isMountedRef.current) return;
 
-    const handleClick = (e) => {
-        if (hasDragged.current) {
-            e.preventDefault();
+      setActiveItems((prev) => {
+        const next = { ...prev };
+        const ids = Object.keys(next);
+
+        const activeIds = ids.filter(
+          (id) =>
+            next[id].status === 'active' &&
+            parseInt(id, 10) !== draggingIdRef.current
+        );
+
+        if (activeIds.length > 0) {
+          const countToRemove = Math.min(
+            activeIds.length,
+            Math.floor(Math.random() * 3) + 1
+          );
+          const toRemove = [...activeIds]
+            .sort(() => Math.random() - 0.5)
+            .slice(0, countToRemove);
+
+          toRemove.forEach((id) => {
+            next[id] = { ...next[id], status: 'exiting' };
+          });
         }
+        return next;
+      });
+
+      // 延迟清理
+      setTimeout(() => {
+        // ✅ 安全检查
+        if (!isMountedRef.current) return;
+
+        setActiveItems((prev) => {
+          const copy = { ...prev };
+          Object.keys(copy).forEach((id) => {
+            const item = copy[id];
+            if (item.status === 'exiting') {
+              if (parseInt(id, 10) === draggingIdRef.current) {
+                copy[id] = { ...item, status: 'active' };
+              } else {
+                const originalProject = projectsIndex.find(
+                  (p) => p.id === parseInt(id, 10)
+                );
+                if (originalProject) {
+                  poolRef.current.push(originalProject);
+                }
+                delete copy[id];
+              }
+            }
+          });
+          return copy;
+        });
+
+        addNewItems();
+
+        // 开启下一轮
+        if (isMountedRef.current) {
+            timeoutId = setTimeout(runCycle, getRandomDelay());
+        }
+      }, 2100);
     };
 
-    return (
-        // MainLayout 提供了 flex-grow，这个 div 只需要 h-full 即可
-        <div ref={containerRef} className="relative h-full w-full cursor-default px-[80px]">
-            {/* REMOVED: 移除了条件渲染，确保卡片总是会被尝试渲染 */}
-            {projects.map(project => (
-                // 添加一个检查，确保 position 数据存在后再渲染
-                positions[project.id] &&
-                <DraggableProjectCard
-                    key={project.id}
-                    project={project}
-                    style={{
-                        left: `${positions[project.id].x}px`,
-                        top: `${positions[project.id].y}px`,
-                        zIndex: positions[project.id].z,
-                    }}
-                    onMouseDown={(e) => handleMouseDown(e, project)}
-                    isDragging={dragInfo.isDragging && dragInfo.id === project.id}
-                    onClick={handleClick}
-                />
-            ))}
-        </div>
-    );
+    timeoutId = setTimeout(runCycle, 3000);
+
+    return () => {
+      clearTimeout(timeoutId);
+      // ✅ 再次确保标记为卸载 (虽然后面有空依赖的 useEffect 也会做，但这里双保险)
+    };
+  }, []);
+
+  const handleDragStart = useCallback((id) => {
+    draggingIdRef.current = id;
+    setActiveItems((prev) => {
+      const item = prev[id];
+      if (!item) return prev;
+      return {
+        ...prev,
+        [id]: {
+          ...item,
+          zIndex: ++zIndexCounter.current,
+          status: 'active',
+        },
+      };
+    });
+  }, []);
+
+  const handleDragEnd = useCallback(() => {
+    draggingIdRef.current = null;
+  }, []);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      {Object.values(activeItems).map((item) => {
+        const project = projectsIndex.find(
+          (p) => p.id === parseInt(item.id, 10)
+        );
+        if (!project) return null;
+
+        return (
+          <DraggableProjectCard
+            key={item.id}
+            project={project}
+            itemState={item}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
+          />
+        );
+      })}
+    </div>
+  );
 }

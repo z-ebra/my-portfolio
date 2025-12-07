@@ -1,70 +1,155 @@
-﻿import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+﻿// src/components/DraggableProjectCard.jsx
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-export default function DraggableProjectCard({ project, style, onMouseDown, isDragging, onClick }) {
-    const [isHovered, setIsHovered] = useState(false);
-    const hoverTimeout = useRef(null);
+function DraggableProjectCard({ project, itemState, onDragStart, onDragEnd }) {
+  const { x, y, status, scale: baseScale, rotation, zIndex } = itemState;
 
-    // 当卡片开始被拖拽时，立即取消悬停效果
-    useEffect(() => {
-        if (isDragging) {
-            clearTimeout(hoverTimeout.current);
-            setIsHovered(false);
-        }
-    }, [isDragging]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [currentPos, setCurrentPos] = useState(() => ({ x, y }));
+  const prevIdRef = useRef(project.id);
+  const dragOffset = useRef({ x: 0, y: 0 });
+  const startClickPos = useRef({ x: 0, y: 0 });
+  const navigate = useNavigate();
 
+  // ------- 修正：ID 或初始坐标变化时，用 useEffect 重置位置 -------
+  useEffect(() => {
+    if (prevIdRef.current !== project.id) {
+      prevIdRef.current = project.id;
+    }
+    setCurrentPos({ x, y });
+  }, [project.id, x, y]);
 
-    const handleMouseEnter = () => {
-        if (isDragging) return;
-        hoverTimeout.current = setTimeout(() => {
-            setIsHovered(true);
-        }, 3000);
+  // ------- 拖拽逻辑 -------
+  const handleMouseDown = (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+
+    setIsDragging(true);
+
+    startClickPos.current = { x: e.clientX, y: e.clientY };
+    dragOffset.current = {
+      x: e.clientX - currentPos.x,
+      y: e.clientY - currentPos.y,
     };
 
-    const handleMouseLeave = () => {
-        clearTimeout(hoverTimeout.current);
-        setIsHovered(false);
+    onDragStart(project.id);
+  };
+
+  const handleClick = (e) => {
+    const moveX = Math.abs(e.clientX - startClickPos.current.x);
+    const moveY = Math.abs(e.clientY - startClickPos.current.y);
+    if (moveX < 5 && moveY < 5) {
+      navigate(project.linkUrl || `/project/${project.id}`);
+    }
+  };
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!isDragging) return;
+      const newX = e.clientX - dragOffset.current.x;
+      const newY = e.clientY - dragOffset.current.y;
+      setCurrentPos({ x: newX, y: newY });
     };
 
-    // 恢复之前的类名逻辑，它现在可以正常工作了
-    const linkClasses = [
-        "block absolute text-white no-underline transition-transform duration-300",
-        project.size,
-        !isDragging && "hover:scale-110 hover:-translate-y-2.5 hover:z-50"
-    ].filter(Boolean).join(" ");
+    const handleMouseUp = () => {
+      if (isDragging) {
+        setIsDragging(false);
+        onDragEnd();
+      }
+    };
 
-    const itemClasses = [
-        "w-full h-full cursor-grab rounded-xl shadow-md overflow-hidden flex justify-center items-center flex-col",
-        "transition-transform duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]",
-        isDragging ? "!transition-none cursor-grabbing" : ""
-    ].join(" ");
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+    }
 
-    const imageClasses = [
-        "w-full h-full object-cover transition-all duration-500",
-        isHovered ? "brightness-75 blur-lg" : "brightness-100 blur-0"
-    ].join(" ");
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging, onDragEnd]);
 
-    const overlayClasses = [
-        "absolute inset-0 flex items-center justify-center transition-opacity duration-500 pointer-events-none",
-        isHovered ? "opacity-100" : "opacity-0"
-    ].join(" ");
+  // ------- 根据 status 计算目标状态（不直接写死在 JSX） -------
+  let targetOpacity = 1;
+  let targetScale = baseScale;
+  let targetBlur = 0;
 
-    return (
-        <Link
-            to={`/project/${project.id}`}
-            className={linkClasses}
-            style={style}
-            onMouseDown={onMouseDown}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            onClick={onClick}
+  if (isDragging) {
+    targetOpacity = 1;
+    targetScale = baseScale * 1.05;
+    targetBlur = 0;
+  } else {
+    switch (status) {
+      case 'entering':
+        targetOpacity = 0;
+        targetScale = baseScale * 0.95;
+        targetBlur = 50;
+        break;
+      case 'active':
+        targetOpacity = 1;
+        targetScale = baseScale;
+        targetBlur = 0;
+        break;
+      case 'exiting':
+        targetOpacity = 0;
+        targetScale = baseScale * 1.05;
+        targetBlur = 50;
+        break;
+      default:
+        break;
+    }
+  }
+
+  // 拖拽时关掉位移动画，但保留透明度/模糊动画
+  const transitionStyle = isDragging
+    ? 'opacity 2s ease-in-out, filter 2s ease-in-out'
+    : 'transform 2s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 2s ease-in-out, filter 2s ease-in-out';
+
+  return (
+    <div
+      className="absolute will-change-transform"
+      style={{
+        transform: `translate3d(${currentPos.x}px, ${currentPos.y}px, 0) scale(${targetScale}) rotate(${
+          isDragging ? 0 : rotation
+        }deg)`,
+        opacity: targetOpacity,
+        filter: `blur(${targetBlur}px)`,
+        transition: transitionStyle,
+        zIndex,
+        cursor: isDragging ? 'grabbing' : 'grab',
+        width: '300px',
+        backfaceVisibility: 'hidden',
+        WebkitFontSmoothing: 'antialiased',
+      }}
+      onMouseDown={handleMouseDown}
+      onClick={handleClick}
+    >
+      <div className="block w-full h-full">
+        <div
+          className="
+            relative w-full h-full rounded-lg overflow-hidden bg-white
+            shadow-[0_20px_50px_rgba(0,0,0,0.3)]
+            transition-shadow duration-500
+            hover:shadow-[0_30px_60px_rgba(0,0,0,0.4)]
+          "
         >
-            <div className={itemClasses}>
-                <img src={project.image} alt={project.title} className={imageClasses} />
-                <div className={overlayClasses}>
-                    <span className="text-shadow text-2xl font-medium">{project.title}</span>
-                </div>
-            </div>
-        </Link>
-    );
+          <img
+            src={project.image}
+            alt={project.title}
+            className="w-full h-auto block pointer-events-none select-none"
+          />
+
+          {/* 悬停显示标题 */}
+          <div className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors duration-300 flex items-center justify-center opacity-0 hover:opacity-100">
+            <span className="text-white font-serif font-bold text-base tracking-widest drop-shadow-md select-none">
+              {project.title}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
+
+export default DraggableProjectCard;

@@ -42,11 +42,12 @@ export default function Slideshow({
 
   // 如果没有图片，可以渲染一个占位符或者什么都不渲染
   if (!images || images.length === 0) {
-    return (
-      <div className="h-[60vh] md:h-[80vh] bg-gray-200 rounded-2xl flex items-center justify-center">
-        No Images
-      </div>
-    );
+    // return (
+    //   <div className="h-[60vh] md:h-[80vh] bg-gray-200 rounded-2xl flex items-center justify-center">
+    //     No Images
+    //   </div>
+    // );
+    return null; 
   }
 
   return (

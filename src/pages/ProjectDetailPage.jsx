@@ -6,7 +6,6 @@ import ImageModal from "../components/ImageModal";
 import ProjectHeader from "../components/ProjectHeader";
 import SectionHeader from "../components/SectionHeader";
 import FullWidthImage from "../components/FullWidthImage";
-import TwoColumnLayout from "../components/TwoColumnLayout";
 // NEW: 导入新创建的组件
 import ImageTextGrid from "../components/ImageTextGrid";
 import ComplexGrid from "../components/ComplexGrid";
@@ -22,6 +21,7 @@ import ContentText from "../components/ContentText";
 
 import EasySlider from "../components/EasySlider"; // 确保 Slider 被 ColumnLayout 使用
 import GalleryJustify from "../components/GalleryJustify";
+import VideoEmbed from '../components/VideoEmbed';
 
 // 项目详情页组件
 export default function ProjectDetailPage() {
@@ -89,9 +89,6 @@ export default function ProjectDetailPage() {
       // 渲染全宽图片
       case "full_width_image":
         return <FullWidthImage key={index} {...section} />;
-      // 渲染双栏布局
-      case "two_column":
-        return <TwoColumnLayout key={index} {...section} />;
 
       // NEW: 添加新的 case
       case "three_column_special":
@@ -134,7 +131,8 @@ export default function ProjectDetailPage() {
         );
       case "gallery_justify":
         return <GalleryJustify key={index} {...section} />;
-
+      case "video_embed":
+        return <VideoEmbed key={index} {...section} />;
       // 默认不渲染任何内容
       default:
         return null;
@@ -143,12 +141,8 @@ export default function ProjectDetailPage() {
   // 主渲染
 
   return (
-    // REMOVED: 删除了外层的 <div className="bg-white">
-    // 因为 MainLayout 会处理背景和布局
+
     <>
-      {/* 
-        REMOVED: Header 和 Footer 现在由 MainLayout 统一渲染，这里不再需要
-      */}
       <main className="pt-[80px]">
         <Slideshow
           images={projectData.slideshowImages}

@@ -2,29 +2,30 @@ import { NavLink, useLocation } from 'react-router-dom';
 
 export default function Header() {
   const location = useLocation();
+  const isAllPage = location.pathname === '/all';
 
-  // NEW: 点击导航链接时的处理函数
   const handleNavClick = (path) => {
-    // 如果点击的是当前页面的链接，手动滚动到顶部
     if (location.pathname === path) {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth' // 使用平滑滚动效果
-      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  // REMOVED: 删除了所有 isScrolled 和 isHomePage 的状态和 useEffect 逻辑
+  // --- 关键修改 1 ---
+  // 这里的 maskClasses 逻辑保持不变：目录页没有底部遮罩，其他页有。
+  const maskClasses = isAllPage 
+    ? "" 
+    : "[mask-image:linear-gradient(to_bottom,black_50%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_50%,transparent_100%)]";
 
-  // NEW: 定义了统一的羽化模糊样式
   const headerClasses = [
     "fixed top-0 left-0 right-0 py-8 flex justify-between items-center z-[1001] transition-all duration-500",
-      "px-5 md:px-[80px] font-serif text-base font-extralight text-gray-800",
-    // 固定的背景模糊效果
-    "backdrop-blur-md",
-    // 应用 CSS 遮罩以实现羽化效果 (需要在 index.css 中定义)
-    "[mask-image:linear-gradient(to_bottom,black_50%,transparent_100%)]",
-    "[-webkit-mask-image:linear-gradient(to_bottom,black_50%,transparent_100%)]"
+    "px-5 md:px-[80px] font-serif text-base font-extralight text-gray-800",
+    // --- 关键修改 2：统一定义材质 ---
+    // 1. 加上半透明白色背景 (bg-white/60)，让玻璃更有“实体感”，也能掩盖下方背景色的差异
+    "bg-white/30",
+    // 2. 使用更强的模糊 (backdrop-blur-xl)，让效果更柔和统一
+    "backdrop-blur-xl",
+    // 应用遮罩
+    maskClasses
   ].join(" ");
 
   return (

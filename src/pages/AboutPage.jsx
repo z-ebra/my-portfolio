@@ -12,16 +12,15 @@ export default function AboutPage() {
         gapClass: 'gap-x-24', // 设置一个较大的列间距
         columns: [
             {
-                span: 6, // 左栏占 5/12
+                span: 5, // 左栏占 5/12
                 content: [
                     {
                         type: 'image',
                         props: {
                             src: '/links/0-/头像.jpg', // 你的头像占位图
                             alt: 'Haoran Tan',
-                            fit: 'cover', // 让图片覆盖整个容器
                             rounded: false, // 无圆角
-                            width: '50%', // 宽度占满列
+                            maxWidth: '200px', // 最大宽度
                             alignX: "center",
                             alignY: "center",
                         }
@@ -29,7 +28,7 @@ export default function AboutPage() {
                 ]
             },
             {
-                span: 6, // 右栏占 7/12
+                span: 7, // 右栏占 7/12
                 content: [
                     {
                         type: 'text',
@@ -92,12 +91,12 @@ export default function AboutPage() {
 
     return (
         // 使用 MainLayout 自动提供的 Header 和 Footer
-        <main className="relative z-10 pt-[120px]">
+        <div className="relative z-10 pt-[120px]">
             {/* 
         我们不再需要手写 h1, p 等标签，
         而是直接调用我们强大的通用布局组件，并把数据传给它！
       */}
             <DynamicColumns {...aboutPageData} />
-        </main>
+        </div>
     );
 }
